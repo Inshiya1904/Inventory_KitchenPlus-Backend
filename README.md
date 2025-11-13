@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # KitchenPulse Backend (OCR -> Draft -> Inventory)
 
 Run locally:
@@ -14,3 +15,6 @@ APIs:
 - POST /api/inventory
 - DELETE /api/inventory/:id
 - POST /api/inventory/:id/restore
+=======
+# Inventory_KytchenPluse
+>>>>>>> 8ab40d65cf5fce956244ddc5e42ff116e84adcc2
