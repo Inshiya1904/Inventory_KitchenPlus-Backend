@@ -13,4 +13,5 @@ router.post("/forgot-password", authController_1.forgotPassword);
 router.post("/reset-password/:token", authController_1.resetPassword);
 // Only admin can create Manager/Staff
 router.post("/create-user", authMiddleware_1.authenticateUser, (0, roleMiddleware_1.authorizeRoles)("admin"), authController_1.createUser);
+router.get("/users", authMiddleware_1.authenticateUser, authController_1.getAllUsers);
 exports.default = router;

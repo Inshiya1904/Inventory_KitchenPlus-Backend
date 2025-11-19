@@ -38,11 +38,18 @@ const parseOCRText = (text) => {
         .map((l) => l.trim())
         .filter((l) => l.length > 0);
     const items = [];
-    // Detect a possible header line (like "Item", "Qty", "Cost" etc.)
+    // Detect header line (like "Item", "Qty", etc.)
     const headerIndex = lines.findIndex((l) => /item|description|qty|quantity|unit cost|unit|cost/i.test(l));
     const candidateLines = headerIndex >= 0 ? lines.slice(headerIndex + 1) : lines;
-    // Parse each line
+    let subTotal = 0;
     for (const line of candidateLines) {
+        // 🧠 Skip lines like "Total", "Sub Total", etc.
+        if (/sub\s*total|grand\s*total|total/i.test(line)) {
+            const match = line.match(/(\d+(\.\d+)?)/);
+            if (match)
+                subTotal = parseFloat(match[1]);
+            continue;
+        }
         const cols = line.split(/\s{2,}|\t/).filter(Boolean);
         if (cols.length >= 3) {
             const last = cols[cols.length - 1].replace(/[^\d.-]/g, "");
@@ -58,7 +65,7 @@ const parseOCRText = (text) => {
             });
             continue;
         }
-        // fallback: loosely split by spaces
+        // fallback (for irregular spacing)
         const tokens = line.split(/\s+/);
         const numbers = tokens.filter((t) => /[0-9]/.test(t));
         if (numbers.length >= 1) {
@@ -79,7 +86,10 @@ const parseOCRText = (text) => {
             });
         }
     }
-    const subTotal = items.reduce((s, it) => s + (it.cost || 0), 0);
+    // 🧾 If no subtotal found, calculate from items
+    if (!subTotal) {
+        subTotal = items.reduce((s, it) => s + (it.cost || 0), 0);
+    }
     return { parsedItems: items, subTotal };
 };
 exports.parseOCRText = parseOCRText;

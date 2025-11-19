@@ -1,13 +1,13 @@
 import mongoose from "mongoose";
 
 export const connectDB = async () => {
-  const uri = process.env.MONGO_URI;
-  if (!uri) {
-    console.error("MONGO_URI not set in .env");
-    process.exit(1);
+  if (process.env.NODE_ENV === "test") {
+    console.log("🧪 Skipping MongoDB Atlas connection (test mode)");
+    return;
   }
+
   try {
-    const conn = await mongoose.connect(uri);
+    const conn = await mongoose.connect(process.env.MONGO_URI!);
     console.log(`✅ MongoDB Connected: ${conn.connection.host}`);
   } catch (err) {
     console.error("❌ Database connection failed:", err);

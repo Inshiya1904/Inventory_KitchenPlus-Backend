@@ -10,5 +10,5 @@ router.get("/", inventoryController_1.getAllItems);
 router.post("/", inventoryController_1.addItem);
 router.put("/:id", inventoryController_1.updateItem);
 router.delete("/:id", inventoryController_1.softDeleteItem);
-router.post("/:id/restore", inventoryController_1.restoreItem);
+router.post("/restore/:id", inventoryController_1.restoreItem);
 exports.default = router;

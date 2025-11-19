@@ -11,8 +11,14 @@ import { authorizeRoles } from "./middleware/roleMiddleware";
 import { initializeAdmin } from "./controllers/authController";
 import protectedRoutes from "./routes/protectedRoutes";
 
-dotenv.config();
-connectDB();
+if (process.env.NODE_ENV !== "test") {
+  dotenv.config();
+}
+
+
+if (process.env.NODE_ENV !== "test") {
+  connectDB();
+}
 
 const app = express();
 
@@ -21,7 +27,12 @@ app.use(express.json()); // ✅ allows JSON body parsing
 app.use(express.urlencoded({ extended: true })); // ✅ allows form-data parsing
 
 // ensure admin exists
-initializeAdmin();
+// initializeAdmin();
+//// initializeAdmin must NOT run in test mode
+
+if (process.env.NODE_ENV !== "test") {
+  initializeAdmin();
+}
 
 // Routes
 app.use("/api/auth", authRoutes);

@@ -46,4 +46,21 @@ const InventoryItemSchema = new mongoose_1.Schema({
     batchId: String,
     status: { type: String, default: "active" }
 }, { timestamps: true });
+// ✅ Auto calculate totalCost before saving/updating
+InventoryItemSchema.pre("save", function (next) {
+    this.totalCost = (this.qty || 0) * (this.unitCost || 0);
+    next();
+});
+// ✅ For update operations also (findOneAndUpdate, findByIdAndUpdate)
+InventoryItemSchema.pre("findOneAndUpdate", function (next) {
+    const update = this.getUpdate();
+    if (update.qty !== undefined || update.unitCost !== undefined) {
+        // पुराने या नए दोनों में से लेके calculate करो
+        const qty = update.qty !== undefined ? update.qty : this.get("qty");
+        const unitCost = update.unitCost !== undefined ? update.unitCost : this.get("unitCost");
+        update.totalCost = qty * unitCost;
+        this.setUpdate(update);
+    }
+    next();
+});
 exports.default = mongoose_1.default.model("InventoryItem", InventoryItemSchema);

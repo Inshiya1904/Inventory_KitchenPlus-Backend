@@ -11,5 +11,5 @@ const router = express_1.default.Router();
 // सबको allowed route
 router.get("/inventory", authMiddleware_1.authenticateUser, (0, roleMiddleware_1.authorizeRoles)("admin", "manager", "staff"), protectedController_1.getInventory);
 // सिर्फ admin को allowed
-router.delete("/inventory/delete", authMiddleware_1.authenticateUser, (0, roleMiddleware_1.authorizeRoles)("admin"), protectedController_1.deleteInventory);
+router.delete("/inventory/delete/:id", authMiddleware_1.authenticateUser, (0, roleMiddleware_1.authorizeRoles)("admin"), protectedController_1.deleteInventory);
 exports.default = router;

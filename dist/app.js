@@ -19,7 +19,8 @@ dotenv_1.default.config();
 (0, db_1.connectDB)();
 const app = (0, express_1.default)();
 app.use((0, cors_1.default)());
-app.use(express_1.default.json());
+app.use(express_1.default.json()); // ✅ allows JSON body parsing
+app.use(express_1.default.urlencoded({ extended: true })); // ✅ allows form-data parsing
 // ensure admin exists
 (0, authController_1.initializeAdmin)();
 // Routes
@@ -33,4 +34,5 @@ app.delete("/api/inventory/delete", authMiddleware_1.authenticateUser, (0, roleM
 app.use("/uploads", express_1.default.static("uploads"));
 app.use("/api/ocr", ocrRoutes_1.default);
 app.use("/api/inventory", inventoryRoutes_1.default);
+app.use("/api/protected", protectedRoutes_1.default);
 exports.default = app;

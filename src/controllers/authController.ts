@@ -49,23 +49,31 @@ export const initializeAdmin = async () => {
 export const login = async (req: Request, res: Response) => {
   const { email, password } = req.body;
 
+  // 🔎 Check if user exists
   const user = await User.findOne({ email });
-  if (!user) return res.status(404).json({ message: "User not found" });
-
-  // ✅ Validate password format before checking hash
-  if (!isStrongPassword(password)) {
-    return res.status(400).json({
-      message:
-        "Password must be at least 8 chars long, include uppercase, lowercase, number, and special character.",
-    });
+  if (!user) {
+    return res.status(404).json({ message: "User not found" });
   }
 
-  const isMatch = await bcrypt.compare(password, user.password);
-  if (!isMatch) return res.status(401).json({ message: "Invalid password" });
+  // ❌ Remove strong password validation for login
+  // Login should only compare the stored hashed password
 
+  // 🔐 Compare hashed password
+  const isMatch = await bcrypt.compare(password, user.password);
+  if (!isMatch) {
+    return res.status(401).json({ message: "Invalid password" });
+  }
+
+  // 🔑 Generate JWT
   const token = generateToken(user.id.toString(), user.role);
-  res.json({ message: "Login successful", token, role: user.role });
+
+  return res.json({
+    message: "Login successful",
+    token,
+    role: user.role,
+  });
 };
+
 
 // 👨‍🏫 Admin Creates Manager/Staff
 export const createUser = async (req: Request, res: Response) => {
