@@ -35,6 +35,7 @@ exports.getAllItems = getAllItems;
 const addItem = async (req, res) => {
     try {
         const body = req.body;
+        console.log(req.body);
         const item = await InventoryItem_1.default.create({
             name: body.name,
             qty: body.qty || 0,

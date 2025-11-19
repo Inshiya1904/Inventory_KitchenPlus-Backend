@@ -35,11 +35,14 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 const mongoose_1 = __importStar(require("mongoose"));
 const permissionSchema = new mongoose_1.Schema({
-    userId: { type: String, required: true },
+    userId: { type: mongoose_1.Schema.Types.ObjectId, ref: "User", required: true }, // ✅ FIXED
     route: { type: String, required: true },
-    status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" },
+    status: {
+        type: String,
+        enum: ["pending", "approved", "rejected"],
+        default: "pending",
+    },
     requestedAt: { type: Date, default: Date.now },
-    approvedBy: { type: String }
+    approvedBy: { type: String },
 }, { timestamps: true });
-const Permission = mongoose_1.default.model("Permission", permissionSchema);
-exports.default = Permission;
+exports.default = mongoose_1.default.model("Permission", permissionSchema);

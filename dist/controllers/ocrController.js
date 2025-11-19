@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.reprocessDraft = exports.uploadDraftToInventory = exports.saveDraft = exports.getDraft = exports.uploadInvoice = void 0;
+exports.reprocessDraft = exports.uploadDraftToInventory = exports.saveDraft = exports.getAllDraft = exports.getDraft = exports.uploadInvoice = void 0;
 const DraftInvoice_1 = __importDefault(require("../models/DraftInvoice"));
 const ocrService_1 = require("../services/ocrService");
 const InventoryItem_1 = __importDefault(require("../models/InventoryItem"));
@@ -67,6 +67,21 @@ const getDraft = async (req, res) => {
 };
 exports.getDraft = getDraft;
 /**
+ * GET /api/ocr/drafts/:id
+ */
+const getAllDraft = async (req, res) => {
+    try {
+        const draft = await DraftInvoice_1.default.find();
+        if (!draft)
+            return res.status(404).json({ message: "Draft not found" });
+        res.json(draft);
+    }
+    catch (err) {
+        res.status(500).json({ message: "Server error", error: String(err) });
+    }
+};
+exports.getAllDraft = getAllDraft;
+/**
  * POST /api/ocr/drafts/:id/save-draft
  * mark as reviewed (keeps in drafts collection)
  */
@@ -75,11 +90,13 @@ const saveDraft = async (req, res) => {
         const draft = await DraftInvoice_1.default.findById(req.params.id);
         if (!draft)
             return res.status(404).json({ message: "Draft not found" });
-        const updates = req.body.parsedItems;
-        if (Array.isArray(updates)) {
-            draft.parsedItems = updates;
-            draft.subTotal = updates.reduce((s, it) => s + (+it.cost || 0), 0);
+        const updates = req.body?.parsedItems;
+        console.log("Received body:", req.body);
+        if (!Array.isArray(updates)) {
+            return res.status(400).json({ message: "Invalid request: parsedItems missing" });
         }
+        draft.parsedItems = updates;
+        draft.subTotal = updates.reduce((s, it) => s + (+it.cost || 0), 0);
         draft.status = "reviewed";
         await draft.save();
         res.json({ message: "Draft saved", draft });

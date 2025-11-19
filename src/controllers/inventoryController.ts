@@ -49,11 +49,32 @@ export const addItem = async (req: Request, res: Response) => {
 export const updateItem = async (req: Request, res: Response) => {
   try {
     const id = req.params.id;
-    const updated = await InventoryItem.findByIdAndUpdate(id, req.body, { new: true });
-    if (!updated) return res.status(404).json({ message: "Item not found" });
-    res.json(updated);
+
+    // Fetch original item
+    const item = await InventoryItem.findById(id);
+    if (!item) return res.status(404).json({ message: "Item not found" });
+
+    // Update qty only (if provided)
+    if (req.body.qty !== undefined) {
+      item.qty = Number(req.body.qty);
+    }
+
+    // Update unitCost only if provided
+    if (req.body.unitCost !== undefined) {
+      item.unitCost = Number(req.body.unitCost);
+    }
+
+    // Always recompute totalCost safely
+    item.totalCost = item.qty * (item.unitCost ?? 0);
+
+    await item.save();
+
+    return res.json(item);
   } catch (err) {
-    res.status(500).json({ message: "Server error", error: String(err) });
+    return res.status(500).json({
+      message: "Server error",
+      error: String(err),
+    });
   }
 };
 

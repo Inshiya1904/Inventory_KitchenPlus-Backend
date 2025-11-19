@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import Permission from "../models/permissionModel";
+import { IUser } from "../models/userModel"; // ✅ Add this line
 
 
 
@@ -13,16 +14,18 @@ export const getAllPermissions = async (req: Request, res: Response) => {
  * ✅ Get all permission requests (Admin only)
  * Supports optional filtering by role or status.
  */
+
+
 export const getAllPermissionsByRoleAndStatus = async (req: Request, res: Response) => {
   try {
     const { role, status } = req.query;
 
-    // Find all permissions first
+    // Explicitly tell TS what populate() returns
     let permissions = await Permission.find()
-      .populate("userId", "name email role") // populate user info
+      .populate<{ userId: IUser }>("userId", "name email role")
       .lean();
 
-    // Filter in memory (since role comes from populated user)
+    // Filter safely — TS now knows userId has `role`
     if (role) {
       permissions = permissions.filter(p => p.userId && p.userId.role === role);
     }
@@ -41,6 +44,7 @@ export const getAllPermissionsByRoleAndStatus = async (req: Request, res: Respon
     res.status(500).json({ success: false, message: "Server Error", error: String(err) });
   }
 };
+
 /**
  * ✅ Approve a permission request
  */
